@@ -44,8 +44,9 @@ function ExamChoices({ sessionId, kind }: { sessionId: number; kind: ExamKind })
         const result = await learnerRequest(sessionId, '/exam-templates', pageSchema(templateSchema), options)
         return { ...result, data: result.data.map((item) => ({
           id: item.id, name: item.name, license_type: item.license_type, description: '',
-          duration_minutes: item.config.duration_minutes, passing_score: item.config.passing_score,
-          total_questions: item.config.quotas.reduce((total, quota) => total + quota.count, 0),
+          duration_minutes: item.config.duration_minutes,
+          passing_score: item.passing_score ?? item.config.passing_score,
+          total_questions: item.total_questions ?? item.config.quotas.reduce((total, quota) => total + quota.count, 0),
         })) }
       }
       return learnerRequest(sessionId, '/tests', pageSchema(testSchema), options)
@@ -77,7 +78,8 @@ function ExamChoices({ sessionId, kind }: { sessionId: number; kind: ExamKind })
             {results.data.map((item) => (
               <li className="learner-card" key={item.id}>
                 <h2>{item.name}</h2>
-                <p className="learner-meta">Hạng {item.license_type} · {item.total_questions} câu · {item.duration_minutes} phút · Điểm đạt {item.passing_score}</p>
+                <p className="learner-meta">Hạng {item.license_type} · {item.duration_minutes} phút</p>
+                <p>Mục tiêu: <strong>{item.passing_score}/{item.total_questions} câu đúng</strong></p>
                 {item.description && <p>{item.description}</p>}
                 <button type="button" className="learner-primary" disabled={start.isPending}
                   onClick={() => start.mutate(item, { onSuccess: (exam) => void navigate(`/exams/${exam.id}`) })}>

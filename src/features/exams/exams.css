@@ -38,12 +38,6 @@
 .study-exam-timer .learner-time { margin: 0; color: var(--ink); line-height: 1.2; }
 .study-exam-timer svg { flex: none; }
 
-.study-exam-rules p {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .study-app .learner .study-mark-button {
   display: inline-flex;
   align-items: center;
