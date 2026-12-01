@@ -133,6 +133,7 @@ function ActiveExam({ exam, onUpdate, saving, saveError, syncing, syncError, onS
         </div>
         <div className="study-exam-progress">
           <small>Tiến độ bài thi</small><strong role="status">Đã lưu {answered}/{exam.total_questions} câu</strong>
+          <span>Mục tiêu: <strong>{exam.passing_score}/{exam.total_questions} câu đúng</strong></span>
         </div>
         <div className="study-exam-timer">
           <StudyIcon name="clock" />
@@ -179,11 +180,6 @@ function ActiveExam({ exam, onUpdate, saving, saveError, syncing, syncError, onS
                   onClick={() => submitDialog.current?.showModal()}>Nộp bài</button>
               </div>
             </QuestionNavigator>
-            <section className="learner-card study-exam-rules">
-              <h2>Thông tin bài thi</h2>
-              <p>Tổng số câu <strong>{exam.total_questions}</strong></p>
-              <p>Điểm đạt <strong>{exam.passing_score}</strong></p>
-            </section>
           </div>
         </div>
       )}
@@ -215,7 +211,8 @@ function ExamResult({ exam }: { exam: ExamView }) {
       <section className="learner-card" aria-labelledby="result-heading">
         <h2 id="result-heading">Kết quả · {exam.is_passed ? 'Đạt' : 'Không đạt'}</h2>
         <p>{exam.status === 'TIMEOUT' ? 'Lượt thi đã hết giờ.' : 'Lượt thi đã được nộp.'}</p>
-        <p>{exam.score} điểm · Điểm đạt {exam.passing_score} · {exam.correct_answers}/{exam.total_questions} câu đúng</p>
+        <p>{exam.score} điểm · {exam.correct_answers}/{exam.total_questions} câu đúng</p>
+        <p>Mục tiêu: <strong>{exam.passing_score}/{exam.total_questions} câu đúng</strong></p>
         {exam.failure_reason && reasons[exam.failure_reason] && <p>{reasons[exam.failure_reason]}</p>}
       </section>
 

@@ -11,6 +11,8 @@ export const testSchema = namedExam.extend(configSchema.shape).extend({
   total_questions: idSchema, description: z.string(),
 })
 export const templateSchema = namedExam.extend({
+  passing_score: idSchema.optional(),
+  total_questions: idSchema.optional(),
   config: configSchema.extend({
     quotas: z.array(z.object({ count: idSchema })),
   }),
@@ -27,6 +29,7 @@ export const historySchema = z.object({
   failure_reason: z.string().optional(),
   score: countSchema,
   passing_score: countSchema,
+  total_questions: countSchema.optional(),
   is_passed: z.boolean(),
 })
 

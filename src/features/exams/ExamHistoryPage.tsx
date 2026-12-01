@@ -120,7 +120,12 @@ function HistoryTable({ items, waiting, onRetry }: HistoryTableProps) {
               <td>{exam.template_id ? 'Đề ngẫu nhiên' : 'Đề có sẵn'} <small>Hạng {exam.license_type}</small></td>
               <td><time dateTime={exam.started_at}>{dates.format(new Date(exam.started_at))}</time></td>
               <td>{exam.finished_at ? formatDuration(exam.started_at, exam.finished_at) : '—'}</td>
-              <td>{doing ? '—' : <><strong>{exam.score}</strong> điểm<small>Điểm đạt {exam.passing_score}</small></>}</td>
+              <td>
+                {doing ? '—' : <><strong>{exam.score}</strong> điểm</>}
+                {exam.total_questions
+                  ? <small>Mục tiêu: {exam.passing_score}/{exam.total_questions} câu đúng</small>
+                  : !doing && <small>Điểm đạt {exam.passing_score}</small>}
+              </td>
               <td><span className="study-chip" data-tone={doing ? 'blue' : exam.is_passed ? 'green' : 'red'}>
                 {doing ? statuses.DOING : exam.is_passed ? 'Đạt' : 'Không đạt'}
               </span>
