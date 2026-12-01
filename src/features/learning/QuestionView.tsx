@@ -20,7 +20,7 @@ export function QuestionView({ question, selected, onSelect, disabled, reveal = 
         {question.is_critical && <span className="study-chip" data-tone="red">Câu điểm liệt</span>}
         {tools && <div className="study-question-tools">{tools}</div>}
       </div>
-      <h2 className="learner-content">{question.title.trim() || question.content || 'Câu hỏi'}</h2>
+      {/* <h2 className="learner-content">{question.title.trim() || question.content || 'Câu hỏi'}</h2> */}
       {question.title.trim() && question.content !== question.title && <p className="learner-content">{question.content}</p>}
       {image && <img className="learner-image" src={image} alt="Hình minh họa câu hỏi" />}
       <fieldset className="learner-options" disabled={disabled}>
