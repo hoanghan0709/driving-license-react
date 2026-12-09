@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { useQuery } from '@tanstack/react-query'
+import { dataSchema } from '../../services/api-client'
 import { countSchema, dateSchema, idSchema, learnerRequest } from '../../services/learner-api'
 
 const count = countSchema
@@ -27,11 +28,12 @@ const progressSchema = z.object({
     passed: z.boolean(),
   })),
 })
+const progressResponse = dataSchema(progressSchema)
 
 export function useStudyProgress(sessionId: number) {
   return useQuery({
     queryKey: ['account', sessionId, 'progress'],
-    queryFn: ({ signal }) => learnerRequest(sessionId, '/progress', progressSchema, { signal }),
+    queryFn: ({ signal }) => learnerRequest(sessionId, '/progress', progressResponse, { signal }, progressSchema),
     gcTime: 0,
     retry: false,
   })

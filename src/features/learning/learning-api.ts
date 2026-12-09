@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { useQuery } from '@tanstack/react-query'
+import { dataSchema } from '../../services/api-client'
 import { countSchema, idSchema, learnerRequest } from '../../services/learner-api'
 
 export const answerSchema = z.object({
@@ -22,10 +23,10 @@ export const questionSchema = z.object({
   answers: z.array(answerSchema),
 })
 
-export const feedbackSchema = z.object({
+export const feedbackResponse = dataSchema(z.object({
   attempt: z.object({ answer_id: idSchema, is_correct: z.boolean() }),
   question: questionSchema,
-})
+}))
 
 export const categoriesSchema = z.object({
   data: z.array(z.object({ id: idSchema, name: z.string() })).nullable().transform((rows) => rows ?? []),

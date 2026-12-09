@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { withSession } from '../features/auth/auth-session'
-import { apiClient } from './api-client'
+import { apiClient, parseResponse } from './api-client'
 
 type Params = Record<string, string | number | boolean>
 
@@ -9,14 +9,15 @@ export function learnerRequest<T>(
   path: string,
   schema: z.ZodType<T>,
   options: { signal?: AbortSignal; params?: Params; method?: 'PUT' | 'POST'; data?: object } = {},
+  legacySchema?: z.ZodType<T>,
 ) {
   return withSession(session, async (token) => {
-    const { data } = await apiClient.request<unknown>({
+    const response = await apiClient.request<unknown>({
       ...options,
       url: '/api/v1' + path,
       headers: { Authorization: `Bearer ${token}` },
     })
-    return schema.parse(data)
+    return parseResponse(schema, response, legacySchema)
   })
 }
 

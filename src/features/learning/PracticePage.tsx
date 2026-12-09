@@ -7,7 +7,7 @@ import { StudyIcon } from '../../components/StudyIcon'
 import { catalogSchema, learnerRequest, pageSchema } from '../../services/learner-api'
 import { DashboardLink, LearnerError, Pagination } from './LearnerLayout'
 import { QuestionNavigator } from './QuestionNavigator'
-import { feedbackSchema, questionSchema, useStudyCategories } from './learning-api'
+import { feedbackResponse, questionSchema, useStudyCategories } from './learning-api'
 import type { Question } from './learning-api'
 import { QuestionView } from './QuestionView'
 import { TopicProgress } from './TopicProgress'
@@ -28,7 +28,7 @@ export function PracticeQuestion({ sessionId, question, number, showExplanation,
   const client = useQueryClient()
   const answer = useMutation({
     mutationFn: (id: number) => learnerRequest(sessionId, `/practice/questions/${question.id}/answer`,
-      feedbackSchema, { method: 'POST', data: { answer_id: id } }),
+      feedbackResponse, { method: 'POST', data: { answer_id: id } }),
     onSuccess: (feedback) => {
       onAnswered?.(question.id, feedback.attempt.is_correct)
       void client.invalidateQueries({ queryKey: ['account', sessionId, 'progress'] })
