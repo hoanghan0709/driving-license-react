@@ -35,7 +35,7 @@ test('study, switch license, resume, submit, and review exams through the Go API
   const title = 'Câu hỏi mẫu ' + suffix
   const secondTitle = 'Câu hỏi thứ hai ' + suffix
   const createQuestion = (name, position) => create('questions', {
-    title: name, position, content: 'Dữ liệu kiểm thử', explanation: 'Giải thích mẫu', license_type: 'A1',
+    title: name, position, content: 'Dữ liệu kiểm thử: ' + name, explanation: 'Giải thích mẫu', license_type: 'A1',
     category_id: category.id, road_sign_id: sign.id, published: true,
     answers: [
       { label: 'A', content: 'Phương án đúng', order: 1, is_correct: true },
@@ -84,10 +84,10 @@ test('study, switch license, resume, submit, and review exams through the Go API
   const navigator = page.getByRole('navigation', { name: 'Danh sách câu hỏi' })
   const questionButton = (number) => navigator.getByRole('button', { name: new RegExp(`^Câu ${number}(?: ·|$)`) })
   await questionButton(2).click()
-  await page.getByRole('heading', { name: new RegExp(secondTitle) }).waitFor()
+  await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + secondTitle, { exact: true }).waitFor()
   assert.equal(await questionButton(2).getAttribute('aria-current'), 'true')
   await questionButton(1).click()
-  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: new RegExp(title) }) })
+  const card = page.getByRole('article').filter({ hasText: title })
   assert.equal(await card.getByText('Đáp án đúng', { exact: false }).count(), 0)
   await card.getByRole('radio', { name: /Phương án sai/ }).check()
   await card.getByRole('button', { name: 'Kiểm tra đáp án' }).click()
@@ -128,10 +128,10 @@ test('study, switch license, resume, submit, and review exams through the Go API
     await page.setViewportSize({ width: 375, height: 812 })
   }
 
-  await assertQuestionLayout(card.getByRole('article'))
+  await assertQuestionLayout(card)
 
   await page.getByRole('link', { name: 'Câu cần ôn lại', exact: true }).click()
-  await page.getByRole('heading', { name: new RegExp(title) }).waitFor()
+  await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + title, { exact: true }).waitFor()
   await mobileNav.getByRole('link', { name: 'Biển báo', exact: true }).click()
   await page.getByLabel('Tên hoặc mã biển').fill(sign.code)
   await page.getByRole('button', { name: 'Tìm kiếm' }).click()
@@ -140,7 +140,7 @@ test('study, switch license, resume, submit, and review exams through the Go API
   await page.getByRole('button', { name: 'Đã lưu (1)', exact: true }).click()
   await page.getByRole('link', { name: `${sign.code} · ${sign.name}`, exact: true }).click()
   await page.getByRole('heading', { name: 'Câu hỏi liên quan' }).waitFor()
-  await page.getByRole('heading', { name: new RegExp(title) }).waitFor()
+  await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + title, { exact: true }).waitFor()
   await assertButtonLink(page.getByRole('link', { name: 'Về danh sách biển báo' }), '/road-signs')
 
   await mobileNav.getByRole('link', { name: 'Thi thử', exact: true }).click()
@@ -180,7 +180,7 @@ test('study, switch license, resume, submit, and review exams through the Go API
   await page.getByText('Đã lưu 1/2 câu').waitFor()
   await questionButton(2).click()
   assert.equal(await questionButton(2).getAttribute('aria-current'), 'true')
-  await page.getByRole('heading', { name: new RegExp(secondTitle) }).waitFor()
+  await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + secondTitle, { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Đánh dấu xem lại', exact: true }).click()
   assert.equal(await questionButton(2).getAttribute('data-marked'), 'true')
   await page.getByRole('radio', { name: /Phương án sai/ }).click()
@@ -214,8 +214,8 @@ test('study, switch license, resume, submit, and review exams through the Go API
 
   await mobileNav.getByRole('link', { name: 'Luyện thi', exact: true }).click()
   await page.getByRole('link', { name: 'Câu cần ôn lại', exact: true }).click()
-  await page.getByRole('heading', { name: new RegExp(secondTitle) }).waitFor()
-  assert.equal(await page.getByRole('heading', { name: new RegExp(title) }).count(), 0)
+  await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + secondTitle, { exact: true }).waitFor()
+  assert.equal(await page.getByRole('article').getByText('Dữ liệu kiểm thử: ' + title, { exact: true }).count(), 0)
 
   await mobileNav.getByRole('link', { name: 'Thi thử', exact: true }).click()
   await page.getByLabel('Loại đề').selectOption('random')
@@ -242,6 +242,18 @@ test('study, switch license, resume, submit, and review exams through the Go API
   await page.getByLabel('Khoảng thời gian').selectOption('30')
   await page.getByRole('row').filter({ hasText: '#' + attemptId }).getByRole('link', { name: 'Xem kết quả', exact: true }).click()
   await page.getByRole('heading', { name: 'Kết quả · Đạt' }).waitFor()
+  const learnerToken = (await api('/auth/login', {
+    method: 'POST', data: { email, password },
+  })).data.access_token
+  const randomPath = new URL(randomUrl).pathname
+  const cancelled = await api('/api/v1' + randomPath + '/cancel', { method: 'POST', token: learnerToken })
+  assert.equal(cancelled.status, 'CANCELLED')
+  await page.goto(baseUrl + '/exams/history?status=CANCELLED')
+  const cancelledRow = page.getByRole('row').filter({ hasText: '#' + cancelled.id })
+  await cancelledRow.getByText('Đã hủy', { exact: true }).waitFor()
+  await cancelledRow.getByRole('link', { name: 'Xem lượt đã hủy' }).click()
+  await page.getByText('Lượt thi đã hủy.', { exact: true }).waitFor()
+  assert.equal(await page.getByRole('heading', { name: /Kết quả/ }).count(), 0)
   assert.deepEqual(errors, [])
 })
 

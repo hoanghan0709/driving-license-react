@@ -11,7 +11,7 @@ import type { z } from 'zod'
 import './history.css'
 
 const dates = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
-const statuses = { DOING: 'Đang làm', COMPLETED: 'Đã nộp', TIMEOUT: 'Hết giờ' }
+const statuses = { DOING: 'Đang làm', COMPLETED: 'Đã nộp', TIMEOUT: 'Hết giờ', CANCELLED: 'Đã hủy' }
 const examHistorySchema = pageSchema(historySchema)
 type HistoryItem = z.infer<typeof historySchema>
 
@@ -114,6 +114,7 @@ function HistoryTable({ items, waiting, onRetry }: HistoryTableProps) {
           <th scope="col">Thời gian làm</th><th scope="col">Điểm số</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
         <tbody>{items.map((exam) => {
           const doing = exam.status === 'DOING'
+          const cancelled = exam.status === 'CANCELLED'
           return (
             <tr key={exam.id}>
               <th scope="row"><Link to={`/exams/${exam.id}`}>#{exam.id}</Link></th>
@@ -121,19 +122,19 @@ function HistoryTable({ items, waiting, onRetry }: HistoryTableProps) {
               <td><time dateTime={exam.started_at}>{dates.format(new Date(exam.started_at))}</time></td>
               <td>{exam.finished_at ? formatDuration(exam.started_at, exam.finished_at) : '—'}</td>
               <td>
-                {doing ? '—' : <><strong>{exam.score}</strong> điểm</>}
+                {doing || cancelled ? '—' : <><strong>{exam.score}</strong> điểm</>}
                 {exam.total_questions
                   ? <small>Mục tiêu: {exam.passing_score}/{exam.total_questions} câu đúng</small>
                   : !doing && <small>Điểm đạt {exam.passing_score}</small>}
               </td>
-              <td><span className="study-chip" data-tone={doing ? 'blue' : exam.is_passed ? 'green' : 'red'}>
-                {doing ? statuses.DOING : exam.is_passed ? 'Đạt' : 'Không đạt'}
+              <td><span className="study-chip" data-tone={doing || cancelled ? 'blue' : exam.is_passed ? 'green' : 'red'}>
+                {doing || cancelled ? statuses[exam.status] : exam.is_passed ? 'Đạt' : 'Không đạt'}
               </span>
                 {exam.status === 'TIMEOUT' && <small>{statuses.TIMEOUT}</small>}
                 {exam.failure_reason === 'critical_question' && <small>Sai hoặc bỏ trống câu điểm liệt</small>}
               </td>
               <td><div className="study-history-row-actions">
-                <Link className="button-link" to={`/exams/${exam.id}`}>{doing ? 'Tiếp tục thi' : 'Xem kết quả'}</Link>
+                <Link className="button-link" to={`/exams/${exam.id}`}>{doing ? 'Tiếp tục thi' : cancelled ? 'Xem lượt đã hủy' : 'Xem kết quả'}</Link>
                 {!doing && (exam.test_id || exam.template_id) && (
                   <button type="button" className="learner-primary" disabled={waiting} onClick={() => onRetry(exam)}>Thi lại</button>
                 )}

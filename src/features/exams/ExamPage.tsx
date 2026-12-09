@@ -74,7 +74,9 @@ function ExamAttempt({ sessionId, id }: { sessionId: number; id: string }) {
               saveError={update.isError} syncing={exam.isFetching} syncError={exam.isError} onSync={sync} />
             : <>
               <h1>{exam.data.exam.name}</h1>
-              <ExamResult exam={exam.data} />
+              {exam.data.status === 'CANCELLED'
+                ? <p className="learner-card">Lượt thi đã hủy.</p>
+                : <ExamResult exam={exam.data} />}
             </>}
         </>
       )}

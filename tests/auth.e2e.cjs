@@ -32,7 +32,7 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
 
   await page.goto(`${baseUrl}/dashboard`)
   await page.waitForURL('**/login')
-  await page.getByRole('link', { name: 'Đăng ký', exact: true }).click()
+  await page.getByRole('link', { name: 'Đăng ký ngay', exact: true }).click()
   await page.waitForURL('**/register')
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click()
   await waitForText('Nhập họ và tên từ 2 đến 100 ký tự.')
@@ -46,7 +46,7 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
   await page.waitForURL('**/login')
   await waitForText('Tài khoản đã được tạo. Hãy đăng nhập để tiếp tục.')
 
-  await page.getByRole('link', { name: 'Đăng ký', exact: true }).click()
+  await page.getByRole('link', { name: 'Đăng ký ngay', exact: true }).click()
   await register()
   await waitForText('Email này đã được đăng ký.')
   await page.locator('main').getByRole('link', { name: 'Đăng nhập' }).click()
@@ -69,7 +69,7 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
   ])
   await page.waitForURL('**/dashboard')
   await waitForText(`Chào mừng trở lại, ${name}!`)
-  await waitForText(email)
+  await page.locator('main').getByText(email, { exact: true }).waitFor()
   await waitForText('Tất cả hạng bằng lái')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375)
 

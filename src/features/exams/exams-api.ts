@@ -21,7 +21,7 @@ export const templateSchema = namedExam.extend({
 export const historySchema = z.object({
   id: idSchema,
   license_type: z.string(),
-  status: z.enum(['DOING', 'COMPLETED', 'TIMEOUT']),
+  status: z.enum(['DOING', 'COMPLETED', 'TIMEOUT', 'CANCELLED']),
   started_at: dateSchema,
   finished_at: dateSchema.nullish(),
   test_id: idSchema.nullish(),
