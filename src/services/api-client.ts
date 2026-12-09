@@ -17,7 +17,11 @@ export function dataSchema<T>(schema: ZodType<T>) {
   return z.object({ data: schema }).transform(({ data }) => data)
 }
 
-export function parseResponse<T>(schema: ZodType<T>, response: AxiosResponse<unknown>) {
+export function parseResponse<T>(schema: ZodType<T>, response: AxiosResponse<unknown>, legacySchema?: ZodType<T>) {
+  if (legacySchema && typeof response.data === 'object' && response.data !== null
+    && !Object.hasOwn(response.data, 'status_code')) {
+    return legacySchema.parse(response.data)
+  }
   const body = envelopeSchema.parse(response.data)
   if (body.status_code !== response.status) {
     throw new Error('status_code does not match the HTTP response')

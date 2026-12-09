@@ -4,7 +4,7 @@ import { dataSchema } from '../../services/api-client'
 import { countSchema, dateSchema, idSchema, learnerRequest } from '../../services/learner-api'
 
 const count = countSchema
-const progressResponse = dataSchema(z.object({
+const progressSchema = z.object({
   license_type: z.string(),
   total_questions: count,
   mastered_questions: count,
@@ -27,12 +27,13 @@ const progressResponse = dataSchema(z.object({
     total: count,
     passed: z.boolean(),
   })),
-}))
+})
+const progressResponse = dataSchema(progressSchema)
 
 export function useStudyProgress(sessionId: number) {
   return useQuery({
     queryKey: ['account', sessionId, 'progress'],
-    queryFn: ({ signal }) => learnerRequest(sessionId, '/progress', progressResponse, { signal }),
+    queryFn: ({ signal }) => learnerRequest(sessionId, '/progress', progressResponse, { signal }, progressSchema),
     gcTime: 0,
     retry: false,
   })

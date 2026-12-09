@@ -12,12 +12,12 @@ export function LicensePicker({ sessionId, profile }: { sessionId: number; profi
   const [selected, setSelected] = useState(profile.current_license_type)
   const licenses = useQuery({
     queryKey: ['account', sessionId, 'licenses'],
-    queryFn: ({ signal }) => learnerRequest(sessionId, '/license-types', catalogSchema, { signal }),
+    queryFn: ({ signal }) => learnerRequest(sessionId, '/license-types', catalogSchema, { signal }, catalogSchema),
     retry: false,
   })
   const save = useMutation({
     mutationFn: (code: string) => learnerRequest(sessionId, '/me/license', licenseResponse,
-      { method: 'PUT', data: { license_type: code } }),
+      { method: 'PUT', data: { license_type: code } }, profileSchema),
     onSuccess: async (updated) => {
       const key = ['account', sessionId, 'profile']
       await client.cancelQueries({ queryKey: key })

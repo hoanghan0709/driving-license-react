@@ -124,6 +124,48 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
   await page.waitForURL('**/login')
 })
 
+test('the dashboard can load and update a profile from the previous API format', async (t) => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE })
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  page.setDefaultTimeout(10_000)
+  const baseUrl = process.env.AUTH_TEST_URL || 'http://localhost:5173'
+  const profile = { id: 1, name: 'Học viên mẫu', email: 'learner@example.com', current_license_type: '' }
+
+  await page.route('**/backend/auth/login', (route) => route.fulfill({
+    json: { status_code: 200, data: { access_token: 'fixture-access', refresh_token: 'fixture-refresh' } },
+  }))
+  await page.route('**/backend/api/v1/me', (route) => route.fulfill({ json: profile }))
+  await page.route('**/backend/api/v1/me', (route) => route.fulfill({
+    json: { ...profile, status_code: 201, data: profile },
+  }), { times: 1 })
+  await page.route('**/backend/api/v1/progress', (route) => route.fulfill({
+    json: {
+      license_type: '', total_questions: 1, mastered_questions: 0, wrong_questions: 0,
+      unattempted_questions: 1, completion_percentage: 0, completed_exams: 0, passed_exams: 0,
+      pass_rate: 0, categories: [], recent_exams: [],
+    },
+  }))
+  await page.route('**/backend/api/v1/license-types', (route) => route.fulfill({
+    json: { data: [{ code: 'A1', name: 'Hạng A1' }] },
+  }))
+  await page.route('**/backend/api/v1/me/license', (route) => route.fulfill({
+    json: { ...profile, current_license_type: 'A1' },
+  }))
+
+  await page.goto(`${baseUrl}/login`)
+  await page.getByLabel('Email', { exact: true }).fill(profile.email)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('Sample-password-123')
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await page.getByText('Chưa tải được hồ sơ.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click()
+  await page.getByText(`Chào mừng trở lại, ${profile.name}!`, { exact: true }).waitFor()
+  await page.getByRole('progressbar').waitFor()
+  await page.getByLabel('Đổi hạng bằng đang ôn').selectOption('A1')
+  await page.getByRole('button', { name: 'Lưu hạng bằng' }).click()
+  await page.getByText('Đã lưu hạng bằng.', { exact: true }).waitFor()
+})
+
 test('legacy page URLs redirect to English routes and keep query strings and fragments', async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE })
   t.after(() => browser.close())

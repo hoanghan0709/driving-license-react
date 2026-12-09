@@ -16,7 +16,7 @@ const tokensSchema = z.object({
 })
 
 const tokensResponse = dataSchema(tokensSchema)
-const registrationResponse = dataSchema(profileSchema)
+const profileResponse = dataSchema(profileSchema)
 
 export type Profile = z.infer<typeof profileSchema>
 export type Tokens = z.infer<typeof tokensSchema>
@@ -34,7 +34,7 @@ export function isAuthApiUnavailable(error: unknown) {
 
 export async function registerAccount(input: Credentials & { name: string }, signal: AbortSignal) {
   const response = await apiClient.post<unknown>('/auth/register', input, { signal })
-  return parseResponse(registrationResponse, response)
+  return parseResponse(profileResponse, response)
 }
 
 export async function login(input: Credentials, signal: AbortSignal) {
@@ -47,14 +47,10 @@ export async function refresh(refreshToken: string) {
   return parseResponse(tokensResponse, response)
 }
 
-export async function getAuthenticated<T>(path: string, schema: z.ZodType<T>, accessToken: string, signal?: AbortSignal) {
-  const response = await apiClient.get<unknown>(path, {
+export async function getProfile(accessToken: string, signal?: AbortSignal) {
+  const response = await apiClient.get<unknown>('/api/v1/me', {
     headers: { Authorization: `Bearer ${accessToken}` },
     signal,
   })
-  return parseResponse(dataSchema(schema), response)
-}
-
-export function getProfile(accessToken: string, signal?: AbortSignal) {
-  return getAuthenticated('/api/v1/me', profileSchema, accessToken, signal)
+  return parseResponse(profileResponse, response, profileSchema)
 }

@@ -9,6 +9,7 @@ export function learnerRequest<T>(
   path: string,
   schema: z.ZodType<T>,
   options: { signal?: AbortSignal; params?: Params; method?: 'PUT' | 'POST'; data?: object } = {},
+  legacySchema?: z.ZodType<T>,
 ) {
   return withSession(session, async (token) => {
     const response = await apiClient.request<unknown>({
@@ -16,7 +17,7 @@ export function learnerRequest<T>(
       url: '/api/v1' + path,
       headers: { Authorization: `Bearer ${token}` },
     })
-    return parseResponse(schema, response)
+    return parseResponse(schema, response, legacySchema)
   })
 }
 
