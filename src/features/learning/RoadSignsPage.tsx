@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { StudySearch } from './StudySearch'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { dataSchema } from '../../services/api-client'
 import { catalogSchema, learnerRequest, mediaUrl, pageSchema } from '../../services/learner-api'
 import { StudyIcon } from '../../components/StudyIcon'
 import { LearnerError, Pagination } from './LearnerLayout'
@@ -14,6 +15,7 @@ import type { SavedSign } from './useSavedSigns'
 import './road-signs.css'
 
 type RoadSignsPageProps = Readonly<{ sessionId: number }>
+const signResponse = dataSchema(signSchema)
 
 export function RoadSignsPage({ sessionId }: RoadSignsPageProps) {
   const profile = useStudyProfile(sessionId)
@@ -131,7 +133,7 @@ function RoadSignDetails({ sessionId, id }: { sessionId: number; id: string }) {
   const [page, setPage] = useState(1)
   const sign = useQuery({
     queryKey: ['account', sessionId, 'signs', 'detail', id],
-    queryFn: ({ signal }) => learnerRequest(sessionId, `/road-signs/${id}`, signSchema, { signal }),
+    queryFn: ({ signal }) => learnerRequest(sessionId, `/road-signs/${id}`, signResponse, { signal }),
   })
   const questions = useQuery({
     queryKey: ['account', sessionId, 'signs', 'questions', id, page],

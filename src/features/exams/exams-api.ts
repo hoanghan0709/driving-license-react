@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { dataSchema } from '../../services/api-client'
 import { countSchema, dateSchema, idSchema, learnerRequest } from '../../services/learner-api'
 import { questionSchema } from '../learning/learning-api'
 
@@ -33,7 +34,7 @@ export const historySchema = z.object({
   is_passed: z.boolean(),
 })
 
-const examSchema = historySchema.omit({ license_type: true }).extend({
+const examResponse = dataSchema(historySchema.omit({ license_type: true }).extend({
   expires_at: dateSchema,
   server_time: dateSchema,
   total_questions: countSchema,
@@ -44,7 +45,7 @@ const examSchema = historySchema.omit({ license_type: true }).extend({
     version: z.string(),
     questions: z.array(questionSchema),
   }),
-})
+}))
 
 export type ExamView = Awaited<ReturnType<typeof requestExam>>
 
@@ -53,6 +54,6 @@ export async function requestExam(
   path: string,
   options?: Parameters<typeof learnerRequest>[3],
 ) {
-  const exam = await learnerRequest(session, path, examSchema, options)
+  const exam = await learnerRequest(session, path, examResponse, options)
   return { ...exam, deadline: performance.now() + Date.parse(exam.expires_at) - Date.parse(exam.server_time) }
 }

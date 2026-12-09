@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { apiClient } from '../../services/api-client'
+import { apiClient, dataSchema } from '../../services/api-client'
 import { catalogSchema, learnerRequest } from '../../services/learner-api'
 import { profileSchema } from '../auth/auth-api'
 import type { Profile } from '../auth/auth-api'
+
+const licenseResponse = dataSchema(profileSchema)
 
 export function LicensePicker({ sessionId, profile }: { sessionId: number; profile: Profile }) {
   const client = useQueryClient()
@@ -14,7 +16,7 @@ export function LicensePicker({ sessionId, profile }: { sessionId: number; profi
     retry: false,
   })
   const save = useMutation({
-    mutationFn: (code: string) => learnerRequest(sessionId, '/me/license', profileSchema,
+    mutationFn: (code: string) => learnerRequest(sessionId, '/me/license', licenseResponse,
       { method: 'PUT', data: { license_type: code } }),
     onSuccess: async (updated) => {
       const key = ['account', sessionId, 'profile']

@@ -1,14 +1,14 @@
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
-import { apiClient } from '../../services/api-client'
+import { apiClient, dataSchema, parseResponse } from '../../services/api-client'
 
-const healthSchema = z.object({ status: z.literal('ok') })
+const healthSchema = dataSchema(z.object({ status: z.literal('ok') }))
 
 export const healthQueryOptions = queryOptions({
   queryKey: ['backend-health'],
   queryFn: async ({ signal }) => {
-    const { data } = await apiClient.get<unknown>('/health', { signal })
-    return healthSchema.parse(data)
+    const response = await apiClient.get<unknown>('/health', { signal })
+    return parseResponse(healthSchema, response)
   },
   enabled: false,
   retry: false,

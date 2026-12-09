@@ -42,6 +42,14 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
     await fillCredentials(password)
     await page.getByRole('button', { name: 'Đăng ký', exact: true }).click()
   }
+  const apiMessage = 'Máy chủ yêu cầu cập nhật thông tin đăng ký.'
+  await page.route('**/backend/auth/register', (route) => route.fulfill({
+    status: 400,
+    json: { status_code: 400, data: null, message: apiMessage },
+  }), { times: 1 })
+  await register()
+  await waitForText(apiMessage)
+
   await register()
   await page.waitForURL('**/login')
   await waitForText('Tài khoản đã được tạo. Hãy đăng nhập để tiếp tục.')
@@ -62,11 +70,24 @@ test('register, sign in, restore the dashboard and sign out', async (t) => {
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await waitForText('Email hoặc mật khẩu không đúng.')
 
+  await page.route('**/backend/auth/login', (route) => route.fulfill({
+    status: 200,
+    json: { status_code: 201, data: { access_token: 'fixture-access', refresh_token: 'fixture-refresh' } },
+  }), { times: 1 })
   await fillCredentials(password)
-  await Promise.all([
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await waitForText('Chưa thể đăng nhập. Vui lòng thử lại.')
+
+  await fillCredentials(password)
+  const [progressResponse] = await Promise.all([
     waitForResponse('/backend/api/v1/progress', 200),
     page.getByRole('button', { name: 'Đăng nhập', exact: true }).click(),
   ])
+  const progress = await progressResponse.json()
+  assert.equal(progress.status_code, 200)
+  assert.equal(progress.status, undefined)
+  assert.equal(progress.code, undefined)
+  assert.ok(Array.isArray(progress.data.categories))
   await page.waitForURL('**/dashboard')
   await waitForText(`Chào mừng trở lại, ${name}!`)
   await page.locator('main').getByText(email, { exact: true }).waitFor()

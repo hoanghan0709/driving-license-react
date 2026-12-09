@@ -20,11 +20,13 @@ test('study, switch license, resume, submit, and review exams through the Go API
       method, data, headers: token ? { Authorization: 'Bearer ' + token } : undefined,
     })
     assert.equal(response.status(), status, `${method} ${path}`)
-    return response.json()
+    const result = await response.json()
+    assert.equal(result.status_code, status, `${method} ${path}`)
+    return result.data
   }
   const admin = (await api('/auth/login', {
     method: 'POST', data: { email: adminEmail, password: adminPassword },
-  })).data.access_token
+  })).access_token
   const create = (path, data) => api('/api/v1/admin/' + path, { method: 'POST', data, token: admin, status: 201 })
   const suffix = randomUUID().slice(0, 8)
   const category = await create('categories', { name: 'Chủ đề mẫu ' + suffix, type: 'SIGN' })
@@ -244,7 +246,7 @@ test('study, switch license, resume, submit, and review exams through the Go API
   await page.getByRole('heading', { name: 'Kết quả · Đạt' }).waitFor()
   const learnerToken = (await api('/auth/login', {
     method: 'POST', data: { email, password },
-  })).data.access_token
+  })).access_token
   const randomPath = new URL(randomUrl).pathname
   const cancelled = await api('/api/v1' + randomPath + '/cancel', { method: 'POST', token: learnerToken })
   assert.equal(cancelled.status, 'CANCELLED')

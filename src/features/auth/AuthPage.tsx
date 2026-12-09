@@ -3,7 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
-import { httpStatus, isAuthApiUnavailable, login, registerAccount } from './auth-api'
+import { apiError } from '../../services/api-client'
+import { isAuthApiUnavailable, login, registerAccount } from './auth-api'
 import { startSession } from './auth-session'
 import './auth.css'
 
@@ -57,7 +58,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       }
     } catch (error) {
       if (controller.signal.aborted) return
-      const status = httpStatus(error)
+      const { statusCode: status, message: apiMessage } = apiError(error)
       if (creating && status === 409) {
         setError('email', { message: 'Email này đã được đăng ký.' }, { shouldFocus: true })
       } else if (isAuthApiUnavailable(error)) {
@@ -68,7 +69,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           : status === 429
             ? 'Bạn đã thử quá nhiều lần. Vui lòng đợi rồi thử lại.'
             : creating
-              ? 'Chưa thể đăng ký. Vui lòng thử lại.'
+              ? (status === 400 && apiMessage) || 'Chưa thể đăng ký. Vui lòng thử lại.'
               : 'Chưa thể đăng nhập. Vui lòng thử lại.'
         setError('root', { message })
       }
